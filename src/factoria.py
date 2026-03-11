@@ -1,6 +1,5 @@
 import csv
 from typing import List
-# Importamos las clases necesarias de nuestros otros módulos
 from registro import RegistroClasificacion, RegistroRegresion
 from dataset import DataSetClasificacion, DataSetRegresion
 
@@ -63,6 +62,7 @@ class FactoriaCSV:
                 dataset.agregar_registro(registro)
                 
         return dataset
+
 
 
 # Importamos openpyxl solo si vamos a usar Excel

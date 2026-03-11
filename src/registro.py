@@ -48,7 +48,9 @@ class Registro:
             raise ValueError(f"Tipo de distancia '{tipo}' no válido.")
 
 
+
     def normalizar(self, minimos: List[float], maximos: List[float]) -> 'Registro':
+
         if len(self.atributos) != len(minimos) or len(self.atributos) != len(maximos):
             raise ValueError("Las listas de mínimos y máximos deben tener la misma longitud que los atributos.")
         
@@ -68,7 +70,9 @@ class Registro:
             return self.__class__(atributos_normalizados)
 
 
-    # Función pedida en la etapa 6: preprocesamiento
+
+
+    # Función etapa 6: preprocesamiento
     def estandarizar(self, medias: List[float], desviaciones: List[float]) -> 'Registro':
         """
         Devuelve un nuevo objeto Registro con sus atributos estandarizados (Z-Score)
@@ -92,6 +96,7 @@ class Registro:
             return self.__class__(atributos_estandarizados, self.objetivo)
         else:
             return self.__class__(atributos_estandarizados)
+        
         
         
     def k_vecinos(self, registros: List['Registro'], k: int, distancia: str = "euclídea", pesos: Optional[List[float]] = None) -> List[int]:
