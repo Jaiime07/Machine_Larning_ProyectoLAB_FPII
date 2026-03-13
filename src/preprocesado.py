@@ -2,11 +2,14 @@ from abc import ABC, abstractmethod
 from typing import List
 from dataset import DataSet
 from registro import Registro
+ 
+# En esta sala vamos a mejorar, escalar o borrar datos inútiles.
 
 class Preprocesamiento(ABC):
     '''
     En la Etapa 6, creamos la clase Preprocesamiento como abstracta (ABC) 
     con los métodos ajustar, transformar_registro y transformar_dataSet vacíos.
+
     Esta clase abstracta actúa como un contrato. Dicta que cualquier técnica de preprocesado que inventes
     en el futuro (ya sea un normalizador, un eliminador de ruido, o lo que sea) está obligada a tener esos
     tres métodos con esos nombres exactos

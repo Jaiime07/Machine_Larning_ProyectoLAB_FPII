@@ -2,17 +2,24 @@ import math
 from typing import List, Optional, Union
 
 
-# La ficha del paciente
+
 
 class Registro:
     """
     Clase Padre: Representa un caso como un punto en un espacio n-dimensional.
+    " La ficha del paciente "
     """
     def __init__(self, atributos: List[float]) -> None:
         self.atributos: List[float] = atributos
 
     def __repr__(self) -> str:
         return f"Registro({self.atributos})"
+
+
+    # -------------------------------------------------------------
+    #                          DISTANCIAS
+    # -------------------------------------------------------------
+
 
     def distancia_euclidea(self, otro_registro: 'Registro') -> float:
         if len(self.atributos) != len(otro_registro.atributos):
@@ -50,6 +57,9 @@ class Registro:
 
 
     def normalizar(self, minimos: List[float], maximos: List[float]) -> 'Registro':
+        '''
+        Convierte todos los valores a una escala neutra, entre 0 y 1
+        '''
 
         if len(self.atributos) != len(minimos) or len(self.atributos) != len(maximos):
             raise ValueError("Las listas de mínimos y máximos deben tener la misma longitud que los atributos.")
@@ -78,6 +88,7 @@ class Registro:
         Devuelve un nuevo objeto Registro con sus atributos estandarizados (Z-Score)
         usando las listas de medias y desviaciones dadas.
         """
+
         if len(self.atributos) != len(medias) or len(self.atributos) != len(desviaciones):
             raise ValueError("Las listas de medias y desviaciones deben coincidir con la dimensión del registro.")
         

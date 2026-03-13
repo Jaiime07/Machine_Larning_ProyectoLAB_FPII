@@ -2,18 +2,26 @@ import math
 import random
 from abc import ABC, abstractmethod
 from typing import List, Optional, Any
-
 from dataset import DataSet
 from modelos import Modelo
 from preprocesado import Preprocesamiento
 
+# Inspección de calidad de los modelos. Separamos una frase de entrenamiento con la fase de prueba.
 
 class Validacion(ABC):
     @abstractmethod
     def calcular_metricas(self, predichos: List[Any], reales: List[Any], metrica: str = "") -> float:
+        '''
+        Recibe una lista de etiquetas (o valores) predichos por el modelo y los reales (la etiqueta o valor 
+        presente en el DataSet)vy calcula una métrica que nos diga si las predicciones son buenas o no
+        '''
         pass
 
+
     def validacion_simple(self, modelo: Modelo, dataset: DataSet, porcentaje_train: float, normalizacion: Optional[Preprocesamiento] = None, metrica: str = "") -> float:
+        '''
+        Divide la información, un porcentaje para entrenar y el resto para ajustar.
+        '''
         registros = dataset.registros.copy()
         random.shuffle(registros)
         
@@ -39,10 +47,25 @@ class Validacion(ABC):
             
         return self.calcular_metricas(predichos, reales, metrica)
 
+
+
+
     def validacion_cruzada(self, modelo: Modelo, dataset: DataSet, m_bolsas: int, normalizacion: Optional[Preprocesamiento] = None, metrica: str = "") -> float:
+        '''
+        Divide en m bolsas y repite el proceso m veces hasta que cada bolsa haya sido el examen una vez.
+
+        Garantiza que el 100% de los registros del dataset se usan para testear en algún momento, 
+        pero nunca a la vez que se usan para entrenar.
+
+        Previene el sobreajuste (overfitting) de manera mucho más efectiva que la validación simple, ya que la nota final es un promedio de varios escenarios distintos,
+        dándonos una visión mucho más realista de cómo se comportará el modelo en el mundo real
+        '''
+
         registros = dataset.registros.copy()
         random.shuffle(registros)
         
+        # Dividir en m bolsas: Si tienes 100 pacientes y le pides m=5 bolsas, crea 5 grupos de 20 pacientes.
+
         tamaño_bolsa = len(registros) // m_bolsas
         bolsas = []
         for i in range(m_bolsas):
@@ -52,6 +75,8 @@ class Validacion(ABC):
             
         metricas_ejecuciones = []
         
+        # Hacer los m exámenes distintos
+
         for i in range(m_bolsas):
             registros_test = bolsas[i]
             
@@ -67,7 +92,9 @@ class Validacion(ABC):
                 normalizacion.ajustar(dataset_train)
                 dataset_train = normalizacion.transformar_dataSet(dataset_train)
                 dataset_test = normalizacion.transformar_dataSet(dataset_test)
-                
+            
+            # Entrenar, Predecir y Anotar:
+
             modelo.entrenar(dataset_train)
             
             predichos = []
@@ -78,9 +105,13 @@ class Validacion(ABC):
                 
             metrica_ronda = self.calcular_metricas(predichos, reales, metrica)
             metricas_ejecuciones.append(metrica_ronda)
-            
+        
+        # Devolvemos la media de las ejecuciones
         return sum(metricas_ejecuciones) / len(metricas_ejecuciones)
 
+
+
+# Estas clases concretan el método calcular_métricas, con accuracy para clasificación y MAE para regresión
 
 class ValidacionClasificacion(Validacion):
     def calcular_metricas(self, predichos: List[str], reales: List[str], metrica: str = "accuracy") -> float:
@@ -121,8 +152,9 @@ class SeleccionAtributos:
     """
     def seleccion_correlacion(self, dataset: DataSet, p: float) -> List[int]:
         """
-        Recibe un porcentaje 'p' (ej: 50 para el top 50%) y devuelve los índices 
-        de los atributos que tienen mayor correlación de Pearson con el objetivo.
+        Recibe un porcentaje 'p' y devuelve los índices de los atributos con 
+        mayor correlación de Pearson con el objetivo.
+        Comparamos todos los atributos con el atributo objetivo calculando rxy
         Nota: Al requerir cálculos matemáticos sobre el objetivo, está pensado para Regresión.
         """
         if not dataset.registros:

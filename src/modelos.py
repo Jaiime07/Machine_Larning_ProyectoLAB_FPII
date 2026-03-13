@@ -1,10 +1,11 @@
 from abc import ABC, abstractmethod
 from typing import Optional, List
 from collections import Counter
-
-# Importamos las clases que necesitamos
 from dataset import DataSet
 from registro import Registro
+
+
+# La sala de la inteligencia artificial.
 
 class Modelo(ABC):
     """
