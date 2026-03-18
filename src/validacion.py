@@ -50,7 +50,7 @@ class Validacion(ABC):
 
 
 
-    def validacion_cruzada(self, modelo: Modelo, dataset: DataSet, m_bolsas: int, normalizacion: Optional[Preprocesamiento] = None, metrica: str = "") -> float:
+    def validacion_cruzada(self, modelo: Modelo, dataset: DataSet, m_bolsas: int, normalizacion: Optional[Preprocesamiento] = None, metrica: str = "", shuffle: bool = True) -> float:      
         '''
         Divide en m bolsas y repite el proceso m veces hasta que cada bolsa haya sido el examen una vez.
 
@@ -62,7 +62,8 @@ class Validacion(ABC):
         '''
 
         registros = dataset.registros.copy()
-        random.shuffle(registros)
+        if shuffle:
+            random.shuffle(registros)
         
         # Dividir en m bolsas: Si tienes 100 pacientes y le pides m=5 bolsas, crea 5 grupos de 20 pacientes.
 

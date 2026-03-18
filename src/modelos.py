@@ -194,29 +194,33 @@ class Regresor_lineal_multiple(Modelo):
         self.coeficientes: List[float] = []
         self.interseccion: float = 0.0
 
+    
     def entrenar(self, dataset: DataSet) -> None:
-        """
-        Calcula la recta de regresión ajustando los pesos poco a poco (heurística).
-        """
         super().entrenar(dataset)
         num_atributos = len(dataset.registros[0].atributos)
-        
-        # 1. Inicializamos los coeficientes al azar
         self.coeficientes = [random.uniform(-1.0, 1.0) for _ in range(num_atributos)]
         self.interseccion = random.uniform(-1.0, 1.0)
         
-        # 2. Ajuste heurístico iterativo (Stochastic Gradient Descent)
-        for _ in range(self.epochs):
+        # EARLY STOPPING
+        error_anterior = float('inf')
+        tolerancia = 0.0001 # Si el error cambia menos que esto, paramos
+        
+        for epoca in range(self.epochs):
+            error_total_epoca = 0.0
             for reg in dataset.registros:
-                # Predecimos con la recta actual: y = b + w1*x1 + w2*x2...
                 y_pred = self.interseccion + sum(c * x for c, x in zip(self.coeficientes, reg.atributos))
-                # Calculamos el error
                 error = y_pred - reg.objetivo
+                error_total_epoca += abs(error)
                 
-                # Corregimos los pesos en la dirección contraria al error
                 self.interseccion -= self.learning_rate * error
                 for i in range(num_atributos):
                     self.coeficientes[i] -= self.learning_rate * error * reg.atributos[i]
+            
+            # Comprobamos si nos hemos estancado
+            if abs(error_anterior - error_total_epoca) < tolerancia:
+                # ¡Hemos terminado antes de tiempo!
+                break 
+            error_anterior = error_total_epoca
 
     def predecir(self, registro: Registro) -> float:
         """
